@@ -53,11 +53,12 @@ def main():
     if not images:
         sys.exit("no Himawari images in the last 24 hours")
     spots = {}
-    hot = {t: {(q[0], q[1]) for q in v[1]} for t, v in images.items()}
-    for t in sorted(images):
+    use = {t: v[1] for t, v in images.items() if not H.silent(datetime.fromisoformat(t) - TH)}
+    hot = {t: {(q[0], q[1]) for q in v} for t, v in use.items()}
+    for t in sorted(use):
         d = datetime.fromisoformat(t)
         near = set().union(*(hot.get((d + s).isoformat(timespec="minutes"), set()) for s in (-STEP, STEP)))
-        for i, j, p, x, y, k in images[t][1]:
+        for i, j, p, x, y, k in use[t]:
             if p >= 0 and any((i + a, j + b) in near for a in (-1, 0, 1) for b in (-1, 0, 1)):
                 q = spots.setdefault((i, j), [p, x, y, t, t, 0, 0.0])
                 q[4], q[5], q[6] = t, q[5] + 1, max(q[6], k)

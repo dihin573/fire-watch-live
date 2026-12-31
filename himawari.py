@@ -120,6 +120,11 @@ def limit(t):
     return 6.0 if 7 <= h <= 18 else 2.0
 
 
+def silent(t):
+    """07:00-10:59 Thai time: sunlit morning fog looks like fire, so no alarms are given"""
+    return 7 <= (t.hour + 7) % 24 <= 10
+
+
 def is_day(t):
     return t.hour < 11
 
