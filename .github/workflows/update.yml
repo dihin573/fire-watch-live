@@ -1,0 +1,47 @@
+name: Update fire page
+on:
+  schedule:
+    - cron: "47 23 * * *"   # 06:47 Thai time, after the night passes
+    - cron: "47 11 * * *"   # 18:47 Thai time, after the afternoon passes
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/index.html", "site/terrain.jpg", "site/districts.json", "update.py", ".github/workflows/update.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Fetch NASA hotspots
+        run: python update.py
+      - name: Keep a copy of the data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/live.json archive
+          git diff --cached --quiet || (git commit -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v5
