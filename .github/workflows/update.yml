@@ -41,7 +41,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/live.json archive
-          git diff --cached --quiet || (git commit -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
+          git diff --cached --quiet || (git commit -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)" && git pull --rebase --quiet && git push)
       - uses: actions/configure-pages@v6
         id: conf
       - name: Fetch Himawari-9 images
