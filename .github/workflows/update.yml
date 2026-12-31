@@ -1,12 +1,13 @@
 name: Update fire page
 on:
   schedule:
-    - cron: "47 23 * * *"   # 06:47 Thai time, after the night passes
-    - cron: "47 11 * * *"   # 18:47 Thai time, after the afternoon passes
+    - cron: "47 23 * * *"   # 06:47 Thai time, after the night VIIRS passes
+    - cron: "47 11 * * *"   # 18:47 Thai time, after the afternoon VIIRS passes
+    - cron: "17 * * * *"    # every hour: Himawari-9 only
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["site/index.html", "site/terrain.jpg", "site/districts.json", "update.py", ".github/workflows/update.yml"]
+    paths: ["site/index.html", "site/terrain.jpg", "site/districts.json", "*.py", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -31,15 +32,26 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Fetch NASA hotspots
+      - name: Fetch NASA hotspots (VIIRS)
+        if: github.event.schedule != '17 * * * *'
         run: python update.py
-      - name: Keep a copy of the data
+      - name: Keep a copy of the VIIRS data
+        if: github.event.schedule != '17 * * * *'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/live.json archive
           git diff --cached --quiet || (git commit -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
       - uses: actions/configure-pages@v6
+        id: conf
+      - name: Fetch Himawari-9 images
+        continue-on-error: true      # trouble here must not hold back the VIIRS page
+        timeout-minutes: 12
+        run: |
+          # the last 24 hours are kept on the site itself, not in the repository
+          curl -fsS --retry 3 "${{ steps.conf.outputs.base_url }}/himawari.json" -o site/himawari.json || rm -f site/himawari.json
+          pip install --quiet numpy
+          python update_himawari.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
