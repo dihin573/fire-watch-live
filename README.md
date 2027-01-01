@@ -5,6 +5,7 @@
 - `himawari.py`, `update_himawari.py` หาช่องที่ร้อนผิดปกติจากภาพ Himawari-9 ราวทุกชั่วโมง (ใช้ numpy) เก็บเฉพาะ 24 ชั่วโมงล่าสุดไว้บนหน้าเว็บ
 - `update.py` ดึงข้อมูล VIIRS และจัดกลุ่มกองไฟ ใช้ Python อย่างเดียว ไม่ต้องใช้รหัสผ่านหรือ API key
 - `site/` หน้าเว็บ และ `site/live.json` ข้อมูลล่าสุด
+- `site/history/` หน้าข้อมูลไฟย้อนหลัง 2019–2026 ข้อมูลของหน้านี้อยู่ใน `history_1.zip` และ `history_2.zip` ซึ่ง GitHub Actions แตกไฟล์ให้ตอนเผยแพร่
 - `archive/` จุดความร้อนทั้งหมดที่เคยดึงมา แยกตามปี
 - `.github/workflows/update.yml` ตารางเวลา กดอัปเดตเองได้ที่แท็บ Actions > Update fire page > Run workflow
 
