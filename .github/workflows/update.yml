@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["site/index.html", "site/terrain.jpg", "site/districts.json", "site/history/**", "site/sitemap.xml", "history_*.zip", "*.py", ".github/workflows/update.yml"]
+    paths: ["site/index.html", "site/terrain.jpg", "site/districts.json", "site/history/**", "site/sitemap.xml", "history_*.zip", "site/project/**", "project.zip", "*.py", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -52,8 +52,10 @@ jobs:
           curl -fsS --retry 3 "${{ steps.conf.outputs.base_url }}/himawari.json" -o site/himawari.json || rm -f site/himawari.json
           pip install --quiet numpy
           python update_himawari.py
-      - name: Unpack the 2019-2026 data
-        run: for z in history_*.zip; do unzip -qo "$z" -d site/history; done
+      - name: Unpack the 2019-2026 data and the pictures
+        run: |
+          for z in history_*.zip; do unzip -qo "$z" -d site/history; done
+          unzip -qo project.zip -d site/project
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
